@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dass Decorations — Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant:ital,wght@0,300;1,300;1,500&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold:    #b8924a;
+      --gold-lt: #e2c07a;
+      --gold-dm: #6b4e1e;
+      --cream:   #f0e6cc;
+      --muted:   #8a7d6b;
+      --bg:      #080604;
+      --bg2:     #0f0c08;
+      --bdr:     rgba(184,146,74,0.22);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Josefin Sans', sans-serif;
+      background: var(--bg); color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* ═══ INTRO OVERLAY ═══ */
+    #intro {
+      position: fixed; inset: 0; z-index: 300;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0;
+      pointer-events: none;
+    }
+    .i-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(38px,7vw,80px); font-weight: 700; letter-spacing: 4px;
+      color: var(--cream);
+      opacity: 0; animation: iFade .9s .1s ease forwards;
+    }
+    .i-line {
+      height: 1px; width: 0;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      margin: 16px 0;
+      animation: iLine .8s 1s ease forwards;
+    }
+    @keyframes iLine { to { width: 300px; } }
+    .i-sub {
+      font-family: 'Cormorant', serif; font-style: italic;
+      font-size: clamp(13px,2vw,22px); letter-spacing: 8px; color: var(--gold);
+      opacity: 0; animation: iFade .9s .7s ease forwards;
+    }
+    @keyframes iFade {
+      from { opacity:0; transform:translateY(14px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    /* particles burst on intro */
+    .i-particle {
+      position: absolute; border-radius: 50%; pointer-events: none;
+      animation: iParticle linear forwards;
+    }
+    @keyframes iParticle {
+      to { transform: var(--tx) var(--ty); opacity: 0; }
+    }
+    /* wipe out */
+    #intro.out {
+      animation: introWipe .9s 2.3s cubic-bezier(.76,0,.24,1) forwards;
+    }
+    @keyframes introWipe {
+      to { clip-path: inset(0 0 100% 0); }
+    }
+
+    /* ═══ CANVAS ═══ */
+    #bgc { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    /* ═══ HEADER ═══ */
+    header {
+      position: fixed; top: 0; inset-inline: 0; z-index: 100;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      background: rgba(8,6,4,.78); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--bdr);
+    }
+    .logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+    .logo-icon {
+      width:32px; height:32px; border:1px solid var(--gold); border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:13px; color:var(--gold);
+      animation: spin 14s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .logo-name {
+      font-family:'Playfair Display',serif; font-size:15px;
+      font-weight:700; letter-spacing:2px; color:var(--cream); display:block;
+    }
+    .logo-tag { font-size:7.5px; letter-spacing:5px; text-transform:uppercase; color:var(--gold); display:block; }
+    nav { display:flex; align-items:center; gap:6px; }
+    .nb {
+      font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--muted);
+      background:transparent; border:1px solid transparent; padding:7px 14px;
+      border-radius:2px; text-decoration:none; cursor:pointer;
+      transition: color .3s, border-color .3s, background .3s;
+    }
+    .nb:hover { color:var(--gold-lt); border-color:var(--bdr); background:rgba(184,146,74,.06); }
+    .nb-cta {
+      font-size:9px; letter-spacing:3px; text-transform:uppercase;
+      color:var(--bg); background:linear-gradient(135deg,var(--gold-lt),var(--gold));
+      border:none; padding:9px 20px; border-radius:2px; text-decoration:none; cursor:pointer;
+      transition: opacity .3s, transform .3s;
+    }
+    .nb-cta:hover { opacity:.85; transform:translateY(-1px); }
+
+    /* ═══ MARQUEE STRIP ═══ */
+    .marquee-wrap {
+      position: relative; z-index: 10;
+      margin-top: 64px;
+      overflow: hidden; padding: 13px 0;
+      background: linear-gradient(90deg,transparent,rgba(184,146,74,.05),transparent);
+      border-bottom: 1px solid var(--bdr);
+    }
+    .marquee-track {
+      display:flex; width:max-content;
+      animation: mScroll 30s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes mScroll { to { transform:translateX(-50%); } }
+    .mi {
+      display:flex; align-items:center; gap:20px; padding:0 44px;
+      font-size:9px; letter-spacing:5px; text-transform:uppercase; color:var(--gold);
+      white-space:nowrap;
+    }
+    .mi-dot { width:3px; height:3px; background:var(--gold-dm); border-radius:50%; }
+
+    /* ═══ SCROLL-REVEAL ═══ */
+    .sr {
+      opacity:0; transform:translateY(28px);
+      transition: opacity .9s ease, transform .9s ease;
+    }
+    .sr.v { opacity:1; transform:translateY(0); }
+    .sr.d1 { transition-delay:.08s; }
+    .sr.d2 { transition-delay:.16s; }
+    .sr.d3 { transition-delay:.24s; }
+    .sr.d4 { transition-delay:.32s; }
+    .sr.d5 { transition-delay:.4s; }
+    .sr.d6 { transition-delay:.48s; }
+
+    /* ═══ SECTION UTILS ═══ */
+    .eyebrow {
+      font-size:9px; letter-spacing:7px; text-transform:uppercase; color:var(--gold);
+      margin-bottom:16px; display:block;
+    }
+    .sec-rule {
+      display:flex; align-items:center; gap:14px; margin:18px 0;
+    }
+    .sec-rule .rl { flex:1; height:1px; background:linear-gradient(to right,transparent,var(--gold-dm)); }
+    .sec-rule .rl.rev { background:linear-gradient(to left,transparent,var(--gold-dm)); }
+    .sec-rule .gem { width:6px;height:6px;border:1px solid var(--gold);transform:rotate(45deg); }
+
+    /* ═══ ABOUT SECTION ═══ */
+    .about {
+      position:relative; z-index:10;
+      display:grid; grid-template-columns:1fr 1fr;
+      min-height:90vh;
+    }
+    .about::after {
+      content:'';
+      position:absolute; top:10%; bottom:10%; left:50%; width:1px;
+      background:linear-gradient(to bottom,transparent,var(--gold-dm),transparent);
+    }
+
+    .about-left {
+      display:flex; flex-direction:column; justify-content:center;
+      padding:80px 64px; position:relative; overflow:hidden;
+    }
+    .deco-bg {
+      position:absolute; top:20px; left:10px;
+      font-family:'Playfair Display',serif;
+      font-size:280px; font-weight:700; font-style:italic;
+      color:transparent; -webkit-text-stroke:1px rgba(184,146,74,.06);
+      line-height:1; user-select:none; pointer-events:none;
+    }
+
+    .about-h {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(30px,4vw,54px); font-weight:400; line-height:1.18;
+      color:var(--cream); margin-bottom:22px;
+    }
+    .about-h em { font-style:italic; color:var(--gold-lt); }
+    .about-p {
+      font-family:'Cormorant',serif; font-size:16px; line-height:1.9;
+      color:var(--muted); max-width:440px; margin-bottom:28px;
+    }
+    .gold-bar { width:56px; height:1px; background:linear-gradient(to right,var(--gold),transparent); margin-bottom:28px; }
+    .stats { display:flex; gap:36px; }
+    .sn { font-family:'Playfair Display',serif; font-size:32px; color:var(--gold-lt); }
+    .sl { font-size:8.5px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+
+    /* mosaic */
+    .about-right {
+      display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;
+      gap:3px; overflow:hidden;
+    }
+    .mc { position:relative; overflow:hidden; background:var(--bg2); }
+    .mc:first-child { grid-row:span 2; }
+    .mc img {
+      width:100%; height:100%; object-fit:cover;
+      filter:brightness(.65) saturate(.8);
+      transition:transform .8s,filter .8s;
+    }
+    .mc:hover img { transform:scale(1.07); filter:brightness(.82) saturate(1); }
+    .mc::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg,rgba(184,146,74,.1),transparent);
+      pointer-events:none;
+    }
+
+    /* ═══ EVENTS SECTION ═══ */
+    .events {
+      position:relative; z-index:10;
+      padding:100px 56px;
+    }
+    .events::before {
+      content:''; position:absolute; top:0; inset-inline:0; height:1px;
+      background:linear-gradient(to right,transparent,var(--gold-dm),transparent);
+    }
+    .sec-head { text-align:center; margin-bottom:60px; }
+    .sec-title {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(28px,4vw,50px); font-weight:400; color:var(--cream);
+      margin-top:8px;
+    }
+    .sec-title em { font-style:italic; color:var(--gold-lt); }
+    .sec-sub {
+      font-family:'Cormorant',serif; font-style:italic;
+      font-size:16px; color:var(--muted); letter-spacing:2px; margin-top:10px;
+    }
+
+    /* grid */
+    .grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:20px; max-width:1200px; margin:0 auto;
+    }
+    .card {
+      position:relative; overflow:hidden; border-radius:3px;
+      border:1px solid var(--bdr); background:var(--bg2); cursor:pointer;
+      transition: box-shadow .4s, border-color .4s;
+    }
+    .card:hover { box-shadow:0 20px 60px rgba(0,0,0,.6); border-color:var(--gold); }
+    .card.wide { grid-column:span 2; }
+
+    .card-img { position:relative; overflow:hidden; }
+    .card-img.h260 { height:260px; }
+    .card-img.h320 { height:320px; }
+    .card-img img {
+      width:100%; height:100%; object-fit:cover;
+      filter:brightness(.62) saturate(.75);
+      transition:transform .7s, filter .7s;
+    }
+    .card:hover .card-img img { transform:scale(1.07); filter:brightness(.8) saturate(1.1); }
+    .card-img::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(to bottom,transparent 35%,rgba(8,6,4,.92));
+    }
+    .badge {
+      position:absolute; top:16px; left:16px; z-index:2;
+      font-size:7.5px; letter-spacing:4px; text-transform:uppercase;
+      color:var(--bg); background:var(--gold); padding:5px 12px; border-radius:1px;
+    }
+    .card-body { padding:22px 24px 26px; }
+    .card-ico {
+      width:36px; height:36px; border:1px solid var(--bdr); border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:17px; margin-bottom:12px;
+      background:rgba(184,146,74,.06);
+      transition: border-color .3s, background .3s;
+    }
+    .card:hover .card-ico { border-color:var(--gold); background:rgba(184,146,74,.14); }
+    .card-title {
+      font-family:'Playfair Display',serif; font-size:22px;
+      font-weight:400; color:var(--cream); margin-bottom:9px;
+    }
+    .card-desc {
+      font-family:'Cormorant',serif; font-size:14.5px;
+      line-height:1.8; color:var(--muted);
+    }
+    .card-link {
+      display:inline-flex; align-items:center; gap:8px; margin-top:16px;
+      font-size:9px; letter-spacing:4px; text-transform:uppercase;
+      color:var(--gold); text-decoration:none;
+      transition: gap .3s, color .3s;
+    }
+    .card-link:hover { gap:14px; color:var(--gold-lt); }
+
+    /* services strip */
+    .srv-strip {
+      display:flex; max-width:1100px; margin:56px auto 0;
+      border:1px solid var(--bdr); border-radius:3px; overflow:hidden;
+    }
+    .srv {
+      flex:1; padding:26px 16px; text-align:center; border-right:1px solid var(--bdr);
+      transition:background .3s;
+    }
+    .srv:last-child { border-right:none; }
+    .srv:hover { background:rgba(184,146,74,.05); }
+    .srv-ico { font-size:22px; margin-bottom:9px; }
+    .srv-t { font-size:9px; letter-spacing:4px; text-transform:uppercase; color:var(--gold); margin-bottom:5px; }
+    .srv-d { font-family:'Cormorant',serif; font-style:italic; font-size:13px; color:var(--muted); }
+
+    /* ═══ TESTIMONIAL ═══ */
+    .testi {
+      position:relative; z-index:10;
+      padding:80px 60px; text-align:center;
+      border-top:1px solid var(--bdr); border-bottom:1px solid var(--bdr);
+      background:linear-gradient(135deg,rgba(184,146,74,.04),transparent,rgba(184,146,74,.04));
+    }
+    .qmark {
+      font-family:'Playfair Display',serif; font-size:72px; line-height:.5;
+      color:rgba(184,146,74,.18); margin-bottom:14px;
+    }
+    .qtext {
+      font-family:'Cormorant',serif; font-style:italic;
+      font-size:clamp(17px,2.5vw,26px); line-height:1.75;
+      color:var(--cream); max-width:680px; margin:0 auto;
+    }
+    .qauthor {
+      margin-top:22px; font-size:9px; letter-spacing:5px;
+      text-transform:uppercase; color:var(--gold);
+    }
+
+    /* ═══ FOOTER ═══ */
+    footer {
+      position:relative; z-index:10;
+      padding:36px 56px;
+      display:flex; align-items:center; justify-content:space-between;
+      border-top:1px solid var(--bdr);
+    }
+    .foot-brand { font-family:'Playfair Display',serif; font-size:14px; letter-spacing:2px; color:var(--cream); }
+    .foot-links { display:flex; gap:20px; }
+    .foot-link { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color .3s; }
+    .foot-link:hover { color:var(--gold); }
+    .foot-copy { font-size:8.5px; letter-spacing:3px; text-transform:uppercase; color:var(--gold-dm); }
+
+    /* ═══ FLOATING SOCIAL BUTTONS ═══ */
+    .fab {
+      position:fixed; bottom:30px; z-index:200;
+      width:54px; height:54px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      text-decoration:none; cursor:pointer;
+      border:1px solid rgba(255,255,255,.1);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s;
+      opacity:0; animation: fabPop .7s 3.5s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+    @keyframes fabPop {
+      from { transform:scale(0) translateY(20px); opacity:0; }
+      to   { transform:scale(1) translateY(0); opacity:1; }
+    }
+    /* tooltip */
+    .fab::before {
+      content:attr(data-tip);
+      position:absolute; bottom:62px;
+      font-size:8.5px; letter-spacing:2px; text-transform:uppercase;
+      color:var(--cream); background:rgba(8,6,4,.9); backdrop-filter:blur(8px);
+      border:1px solid var(--bdr); padding:6px 12px; border-radius:2px;
+      white-space:nowrap; opacity:0; pointer-events:none;
+      transform:translateY(6px); transition:opacity .3s,transform .3s;
+    }
+    .fab:hover::before { opacity:1; transform:translateY(0); }
+    /* pulse ring */
+    .fab::after {
+      content:''; position:absolute; inset:-4px; border-radius:50%;
+      border:1.5px solid currentColor; opacity:0;
+      animation: fabPulse 3s 4.5s ease-out infinite;
+    }
+    @keyframes fabPulse {
+      0%  { transform:scale(1);   opacity:.6; }
+      70% { transform:scale(1.5); opacity:0; }
+      100%{ transform:scale(1.5); opacity:0; }
+    }
+
+    /* WhatsApp */
+    .fab-wa {
+      right:28px;
+      background:linear-gradient(135deg,#25d366,#128c7e);
+      box-shadow:0 4px 24px rgba(37,211,102,.28);
+      color:#25d366;
+    }
+    .fab-wa:hover { transform:scale(1.14) translateY(-4px); box-shadow:0 12px 40px rgba(37,211,102,.5); }
+
+    /* Instagram */
+    .fab-ig {
+      left:28px;
+      background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%);
+      box-shadow:0 4px 24px rgba(220,39,67,.28);
+      color:#dc2743;
+    }
+    .fab-ig:hover { transform:scale(1.14) translateY(-4px); box-shadow:0 12px 40px rgba(220,39,67,.5); }
+
+    /* scroll-to-top */
+    .stt {
+      position:fixed; bottom:92px; right:28px; z-index:150;
+      width:36px; height:36px; border-radius:2px;
+      background:rgba(8,6,4,.7); backdrop-filter:blur(8px);
+      border:1px solid var(--bdr); display:flex; align-items:center; justify-content:center;
+      cursor:pointer; color:var(--gold); font-size:14px;
+      opacity:0; pointer-events:none; transition:opacity .3s,transform .3s;
+    }
+    .stt.on { opacity:1; pointer-events:all; }
+    .stt:hover { transform:translateY(-2px); border-color:var(--gold); }
+
+    /* ═══ RESPONSIVE ═══ */
+    @media(max-width:900px){
+      .about { grid-template-columns:1fr; }
+      .about-right { height:280px; }
+      .about::after { display:none; }
+      .grid { grid-template-columns:1fr 1fr; }
+      .card.wide { grid-column:span 2; }
+      .about-left { padding:60px 28px; }
+      .events { padding:80px 20px; }
+      header { padding:0 18px; }
+    }
+    @media(max-width:580px){
+      .grid { grid-template-columns:1fr; }
+      .card.wide { grid-column:span 1; }
+      .srv-strip { flex-direction:column; }
+      .srv { border-right:none; border-bottom:1px solid var(--bdr); }
+      footer { flex-direction:column; gap:14px; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ INTRO ═══ -->
+<div id="intro">
+  <div class="i-name">Dass Decorations</div>
+  <div class="i-line"></div>
+  <div class="i-sub">Event Management</div>
+</div>
+
+<canvas id="bgc"></canvas>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <a class="logo" href="index.html">
+    <div class="logo-icon">✦</div>
+    <div>
+      <span class="logo-name">Dass Decorations</span>
+      <span class="logo-tag">Event Management</span>
+    </div>
+  </a>
+  <nav>
+    <a class="nb" href="#about">About</a>
+    <a class="nb" href="#events">Events</a>
+    <a class="nb" href="#services">Services</a>
+    <a class="nb" href="https://drive.google.com/drive/folders/1QRe1WeLcEoznKyj4BD1_ZCuZlTwxgeOf">Gallery</a>
+    <a class="nb-cta" href="tel:+918680929714">Book Now</a>
+  </nav>
+</header>
+
+<!-- ═══ MARQUEE ═══ -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="mtrack"></div>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+<section class="about" id="about">
+  <div class="about-left">
+    <div class="deco-bg">D</div>
+    <span class="eyebrow sr">Our Story</span>
+    <h2 class="about-h sr d1">
+      Turning <em>Dreams</em><br>Into Unforgettable<br>Celebrations
+    </h2>
+    <p class="about-p sr d2">
+      For over a decade, Dass Decorations has been a trusted name in event styling across South India. From intimate family ceremonies to grand weddings, we bring together artistry, precision, and heart — creating spaces that leave your guests breathless and your memories timeless.
+      <br/><br/>
+      Every petal, every drape, every light — placed with intention. That is the Dass promise.
+    </p>
+    <div class="gold-bar sr d3"></div>
+    <div class="stats sr d4">
+      <div><div class="sn">150<span style="color:var(--gold);font-size:18px">+</span></div><div class="sl">Events Crafted</div></div>
+      <div><div class="sn">05</div><div class="sl">Years of Excellence</div></div>
+      <div><div class="sn">99<span style="color:var(--gold);font-size:18px">%</span></div><div class="sl">Happy Clients</div></div>
+    </div>
+  </div>
+
+  <div class="about-right sr">
+    <div class="mc">
+      <img src="IMG_20231213_194428.jpg" alt="Wedding"/>
+    </div>
+    <div class="mc">
+      <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=600&q=80" alt="Event"/>
+    </div>
+    <div class="mc">
+      <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=600&q=80" alt="Birthday"/>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ EVENTS ═══ -->
+<section class="events" id="events">
+  <div class="sec-head">
+    <span class="eyebrow sr">What We Do</span>
+    <h2 class="sec-title sr d1">Our <em>Signature</em> Events</h2>
+    <div class="sec-rule sr d2" style="justify-content:center">
+      <div class="rl rev"></div>
+      <div class="gem"></div><div class="gem" style="width:4px;height:4px"></div><div class="gem"></div>
+      <div class="rl"></div>
+    </div>
+    <p class="sec-sub sr d2">Every occasion deserves its own masterpiece — we make it happen</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- WEDDING WIDE -->
+    <div class="card wide sr d1">
+      <div class="card-img h320">
+        <span class="badge">Featured</span>
+        <img src="IMG_20220630_152425.jpg" alt="Wedding"/>
+      </div>
+      <div class="card-body">
+        <div class="card-ico">💍</div>
+        <div class="card-title">Wedding Decorations</div>
+        <p class="card-desc">Royal mandap setups, floral archways, bridal stages, car decorations and fairy-light canopies — we craft every element of your wedding day with devotion and elegance. Traditional, fusion or contemporary, we speak your style.</p>
+        <a class="card-link" href="#">Explore Weddings →</a>
+        <section id="wedding"></section>
+          <img src="photos.wedding/IMG_20220630_152425.jpg" width="300">
+          <img src="photos.wedding/IMG_20220630_153348.jpg" width="300">
+          <img src="photos.wedding/IMG_20231213_194428.jpg" width="300">
+          <img src="photos.wedding/IMG_20230126_184151.jpg" width="300">
+          <img src="photos.wedding/IMG_20220811_154318.jpg" width="300">
+          <img src="photos.wedding/IMG_20230123_162753.jpg" width="300">
+      </div>
+    </div>
+
+    <!-- BIRTHDAY -->
+    <div class="card sr d2">
+      <div class="card-img h260">
+        <span class="badge">Popular</span>
+        <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=600&q=80" alt="Birthday"/>
+      </div>
+      <div class="card-body">
+        <div class="card-ico">🎂</div>
+        <div class="card-title">Birthday Events</div>
+        <p class="card-desc">Balloon sculptures, themed setups, cake tables and photo booths — birthdays at every age deserve a moment of magic crafted just for them.</p>
+        <a class="card-link" href="#">Explore Birthdays →</a>
+      </div>
+    </div>
+
+    <!-- CORPORATE -->
+    <div class="card sr d3">
+      <div class="card-img h260">
+        <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?w=600&q=80" alt="Corporate"/>
+      </div>
+      <div class="card-body">
+        <div class="card-ico">🏢</div>
+        <div class="card-title">Corporate Events</div>
+        <p class="card-desc">Product launches, award nights and conferences — we transform corporate venues into sophisticated branded experiences that leave a lasting impression.</p>
+        <a class="card-link" href="#">Explore Corporate →</a>
+      </div>
+    </div>
+
+    <!-- ENGAGEMENT -->
+    <div class="card sr d4">
+      <div class="card-img h260">
+        <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&q=80" alt="Engagement"/>
+      </div>
+      <div class="card-body">
+        <div class="card-ico">💎</div>
+        <div class="card-title">Engagement Ceremonies</div>
+        <p class="card-desc">Ring ceremony backdrops, floral stages, lighting rigs and table arrangements — celebrate the first chapter of forever in breathtaking style.</p>
+        <a class="card-link" href="#">Explore Engagements →</a>
+      </div>
+    </div>
+
+    <!-- BABY SHOWER -->
+    <div class="card sr d5">
+      <div class="card-img h260">
+        <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&q=80" alt="Baby Shower"/>
+      </div>
+      <div class="card-body">
+        <div class="card-ico">🌸</div>
+        <div class="card-title">Baby Showers & Naming</div>
+        <p class="card-desc">Soft pastels, dreamy florals and sweet balloon art — we design warm, joy-filled setups for baby showers, naming ceremonies and cradle events.</p>
+        <a class="card-link" href="#">Explore Baby Events →</a>
+      </div>
+    </div>
+
+    <!-- SPECIAL OCCASIONS -->
+    <div class="card sr d6">
+      <div class="card-img h260">
+        <img src="https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=600&q=80" alt="Special"/>
+      </div>
+      <div class="card-body">
+        <div class="card-ico">✨</div>
+        <div class="card-title">Special Occasions</div>
+        <p class="card-desc">House warmings, retirement parties, anniversary dinners and more — no event is too small or too grand. If you can dream it, we can decorate it.</p>
+        <a class="card-link" href="#">Explore All Events →</a>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- SERVICES STRIP -->
+  <div class="srv-strip sr" id="services">
+    <div class="srv"><div class="srv-ico">🌺</div><div class="srv-t">Floral Design</div><div class="srv-d">Fresh & silk arrangements</div></div>
+    <div class="srv"><div class="srv-ico">💡</div><div class="srv-t">Lighting</div><div class="srv-d">Fairy lights to LED rigs</div></div>
+    <div class="srv"><div class="srv-ico">🎈</div><div class="srv-t">Balloon Art</div><div class="srv-d">Sculptures & arches</div></div>
+    <div class="srv"><div class="srv-ico">📸</div><div class="srv-t">Photo Booths</div><div class="srv-d">Custom backdrop setups</div></div>
+    <div class="srv"><div class="srv-ico">🍽</div><div class="srv-t">Table Styling</div><div class="srv-d">Centrepieces & linen</div></div>
+  </div>
+
+</section>
+
+<!-- ═══ TESTIMONIAL ═══ -->
+<section class="testi">
+  <div class="qmark">"</div>
+  <p class="qtext sr">
+    Dass Decorations turned our wedding hall into something straight out of a fairy tale. Every detail — the flowers, the lights, the mandap — was beyond what we had imagined. Absolutely magical.
+  </p>
+  <p class="qauthor sr d1">— HARIDASS &amp; GOKUL, DHARMAPURI · Wedding 2026</p>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="foot-brand">Dass Decorations</div>
+  <div class="foot-links">
+    <a class="foot-link" href="https://drive.google.com/drive/folders/1QRe1WeLcEoznKyj4BD1_ZCuZlTwxgeOf">Gallery</a>
+    <a class="foot-link" href="#">Services</a>
+    <a class="foot-link" href="tel:+918680929714">Contact</a>
+  </div>
+  <div class="foot-copy">© CREATED BY GOKUL A · DHARMAPURI</div>
+</footer>
+
+<!-- ═══ FLOATING — WhatsApp bottom-right ═══ -->
+<a class="fab fab-wa" href="https://wa.me/918680929714" target="_blank" rel="noopener"
+   data-tip="Chat on WhatsApp" aria-label="WhatsApp">
+  <svg width="27" height="27" viewBox="0 0 24 24" fill="white">
+    <path d="M20.52 3.449A11.928 11.928 0 0 0 12.044 0C5.438 0 .058 5.38.055 11.99c0 2.114.55 4.178 1.598 5.993L0 24l6.19-1.624a11.97 11.97 0 0 0 5.849 1.49h.005c6.6 0 11.98-5.381 11.983-11.99a11.929 11.929 0 0 0-3.507-8.427zM12.044 21.95a9.944 9.944 0 0 1-5.067-1.384l-.364-.216-3.772.99 1.007-3.676-.237-.377A9.921 9.921 0 0 1 2.08 11.99c.002-5.488 4.472-9.955 9.966-9.955a9.898 9.898 0 0 1 7.04 2.918 9.906 9.906 0 0 1 2.914 7.04c-.002 5.489-4.472 9.957-9.956 9.957zm5.462-7.456c-.3-.15-1.772-.874-2.047-.974-.275-.1-.475-.15-.675.15-.2.3-.773.974-.947 1.174-.175.2-.35.225-.65.075-.3-.15-1.268-.467-2.415-1.49-.893-.796-1.496-1.78-1.671-2.079-.175-.3-.019-.461.131-.61.135-.134.3-.35.45-.524.15-.175.2-.3.3-.5.1-.2.05-.375-.025-.524-.075-.15-.675-1.625-.925-2.225-.244-.585-.492-.505-.675-.515l-.575-.01c-.2 0-.525.075-.8.375-.275.3-1.05 1.025-1.05 2.5s1.075 2.9 1.225 3.1c.15.2 2.119 3.234 5.13 4.534.717.31 1.276.494 1.712.633.72.23 1.374.197 1.892.12.577-.086 1.772-.725 2.022-1.424.25-.7.25-1.3.175-1.424-.075-.125-.275-.2-.575-.35z"/>
+  </svg>
+</a>
+
+<!-- ═══ FLOATING — Instagram bottom-left ═══ -->
+<a class="fab fab-ig" href="https://www.instagram.com/dass_decorators?igsh=MTIxeWMwZHgycXpsZQ==" target="_blank" rel="noopener"
+   data-tip="Follow on Instagram" aria-label="Instagram">
+  <svg width="25" height="25" viewBox="0 0 24 24" fill="white">
+    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+  </svg>
+</a>
+
+<!-- Scroll to top -->
+<div class="stt" id="stt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+/* ═══ INTRO DISMISS ═══ */
+setTimeout(() => {
+  const el = document.getElementById('intro');
+  el.classList.add('out');
+  setTimeout(() => el.remove(), 1300);
+}, 2200);
+
+/* ═══ CANVAS BG (identical to landing page) ═══ */
+const cv = document.getElementById('bgc');
+const cx = cv.getContext('2d');
+let W, H;
+const rsz = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+rsz(); addEventListener('resize', rsz);
+
+const stars = Array.from({length:120}, () => ({
+  x:Math.random(), y:Math.random(),
+  r:Math.random()*1.3+.2,
+  a:Math.random(), da:(Math.random()-.5)*.007,
+  vx:(Math.random()-.5)*.00005, vy:-Math.random()*.00008-.00003
+}));
+const bokeh = Array.from({length:11}, () => ({
+  x:Math.random(), y:Math.random(),
+  r:55+Math.random()*95, a:.03+Math.random()*.05,
+  vx:(Math.random()-.5)*.00011, vy:-Math.random()*.00007
+}));
+
+function drawBg() {
+  cx.clearRect(0,0,W,H);
+  const g = cx.createRadialGradient(W*.5,H*.42,0,W*.5,H*.5,Math.max(W,H)*.92);
+  g.addColorStop(0,'#1c1408'); g.addColorStop(.55,'#0d0a06'); g.addColorStop(1,'#040302');
+  cx.fillStyle=g; cx.fillRect(0,0,W,H);
+  bokeh.forEach(b=>{
+    b.x+=b.vx; b.y+=b.vy;
+    if(b.y<-.12) b.y=1.06; if(b.x<-.12) b.x=1.06; if(b.x>1.12) b.x=-.08;
+    const bg=cx.createRadialGradient(b.x*W,b.y*H,0,b.x*W,b.y*H,b.r);
+    bg.addColorStop(0,`rgba(184,146,74,${b.a})`); bg.addColorStop(1,'transparent');
+    cx.fillStyle=bg; cx.beginPath(); cx.arc(b.x*W,b.y*H,b.r,0,Math.PI*2); cx.fill();
+  });
+  stars.forEach(s=>{
+    s.x+=s.vx; s.y+=s.vy; s.a+=s.da;
+    if(s.a>1||s.a<0) s.da*=-1; if(s.y<-.02) s.y=1.02;
+    cx.beginPath(); cx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);
+    cx.fillStyle=`rgba(220,190,110,${Math.max(0,s.a*.8)})`; cx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+/* ═══ MARQUEE BUILD ═══ */
+const words = [
+  'Wedding Decorations','Birthday Setups','Floral Design',
+  'Engagement Ceremonies','Corporate Events','Baby Showers',
+  'Balloon Art','Lighting Design','Stage Setups','Mandap Decoration',
+  'Photo Booths','Anniversary Parties'
+];
+const mt = document.getElementById('mtrack');
+[...words,...words].forEach(w=>{
+  const d=document.createElement('div');
+  d.className='mi';
+  d.innerHTML=`<span class="mi-dot"></span>${w}`;
+  mt.appendChild(d);
+});
+
+/* ═══ SCROLL REVEAL ═══ */
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('v'); });
+},{threshold:.12});
+document.querySelectorAll('.sr').forEach(el=>io.observe(el));
+
+/* ═══ SCROLL TO TOP ═══ */
+addEventListener('scroll',()=>{
+  document.getElementById('stt').classList.toggle('on', scrollY>400);
+});
+
+/* ═══ UPDATE WhatsApp href — replace with real number ═══ */
+// document.querySelector('.fab-wa').href = 'https://wa.me/91XXXXXXXXXX';
+</script>
+</body>
+</html>

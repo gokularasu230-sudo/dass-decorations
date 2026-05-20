@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dass Decorations — Event Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant:ital,wght@0,300;1,300;1,500&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:     #b8924a;
+      --gold-lt:  #e2c07a;
+      --gold-dim: #6b4e1e;
+      --cream:    #f0e6cc;
+      --muted:    #8a7d6b;
+      --bg:       #080604;
+      --border:   rgba(184,146,74,0.25);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Josefin Sans', sans-serif;
+      background: var(--bg);
+      color: var(--cream);
+    }
+
+    canvas { position: fixed; inset: 0; z-index: 0; }
+
+    /* ── TOP-LEFT NAV ── */
+    .nav-left {
+      position: fixed; top: 30px; left: 36px;
+      z-index: 20;
+      display: flex; gap: 8px;
+      opacity: 0; animation: fadeIn 1s 1.8s ease forwards;
+    }
+
+    /* ── TOP-RIGHT: brand + nav ── */
+    .top-right {
+      position: fixed; top: 24px; right: 36px;
+      z-index: 20;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+      opacity: 0; animation: fadeIn 1s 1.8s ease forwards;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-text { text-align: right; }
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px; font-weight: 700;
+      letter-spacing: 2.5px; color: var(--cream);
+      display: block; line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 8.5px; letter-spacing: 5px;
+      text-transform: uppercase; color: var(--gold);
+      display: block;
+    }
+    .brand-icon {
+      width: 34px; height: 34px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: var(--gold);
+      animation: rotateStar 14s linear infinite;
+    }
+    @keyframes rotateStar { to { transform: rotate(360deg); } }
+
+    .nav-right { display: flex; gap: 6px; }
+
+    .nav-btn {
+      font-family: 'Josefin Sans', sans-serif;
+      font-size: 9px; letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(10,8,5,0.55);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 2px;
+      text-decoration: none; cursor: pointer;
+      transition: color 0.3s, border-color 0.3s, background 0.3s;
+    }
+    .nav-btn:hover {
+      color: var(--gold-lt);
+      border-color: var(--gold);
+      background: rgba(184,146,74,0.08);
+    }
+
+    /* ── CENTRE CONTENT ── */
+    .centre {
+      position: relative; z-index: 10;
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+
+    .eyebrow {
+      font-size: 9px; letter-spacing: 8px;
+      text-transform: uppercase; color: var(--gold);
+      opacity: 0; animation: riseIn 1.2s 0.3s ease forwards;
+      margin-bottom: 14px;
+    }
+
+    .main-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(44px, 7vw, 92px);
+      font-weight: 700; line-height: 1.0;
+      text-align: center; letter-spacing: 3px;
+      color: var(--cream);
+      text-shadow: 0 0 80px rgba(184,146,74,0.25);
+      opacity: 0; animation: riseIn 1.3s 0.5s ease forwards;
+    }
+    .main-title span {
+      display: block;
+      font-family: 'Cormorant', serif;
+      font-style: italic; font-weight: 300;
+      font-size: clamp(20px, 3vw, 38px);
+      color: var(--gold-lt);
+      letter-spacing: 10px;
+      margin-top: 6px;
+    }
+
+    .rule {
+      display: flex; align-items: center; gap: 16px;
+      width: 320px; margin: 26px 0 24px;
+      opacity: 0; animation: riseIn 1.2s 0.9s ease forwards;
+    }
+    .rule-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--gold-dim), transparent); }
+    .rule-gem {
+      width: 7px; height: 7px;
+      border: 1px solid var(--gold);
+      transform: rotate(45deg);
+      background: rgba(184,146,74,0.15);
+    }
+
+    .tagline {
+      font-family: 'Cormorant', serif;
+      font-style: italic; font-size: 16px;
+      color: var(--muted); letter-spacing: 3px;
+      text-align: center;
+      opacity: 0; animation: riseIn 1.2s 1.1s ease forwards;
+      margin-bottom: 48px;
+    }
+
+    /* ══ ENTER BUTTON ══ */
+    .enter-btn {
+      position: relative;
+      font-family: 'Josefin Sans', sans-serif;
+      font-size: 11px; letter-spacing: 8px;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--gold-lt) 0%, var(--gold) 60%, var(--gold-dim) 100%);
+      border: none; outline: none;
+      padding: 18px 64px;
+      border-radius: 2px;
+      cursor: pointer; overflow: hidden;
+      opacity: 0; animation: riseIn 1s 1.4s ease forwards;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease;
+    }
+
+    /* outer glow ring */
+    .enter-btn::before {
+      content: '';
+      position: absolute; inset: -5px;
+      border: 1.5px solid rgba(224,192,122,0.5);
+      border-radius: 4px;
+      animation: pulseRing 2.4s 2.5s ease-out infinite;
+      opacity: 0;
+    }
+
+    /* shimmer sweep */
+    .enter-btn::after {
+      content: '';
+      position: absolute; top: 0; left: -120%;
+      width: 55%; height: 100%;
+      background: linear-gradient(110deg, transparent, rgba(255,255,255,0.45), transparent);
+      animation: shimmer 3s 2.6s ease infinite;
+    }
+
+    @keyframes pulseRing {
+      0%   { transform: scale(1);    opacity: 0.7; }
+      70%  { transform: scale(1.08); opacity: 0; }
+      100% { transform: scale(1.08); opacity: 0; }
+    }
+    @keyframes shimmer {
+      0%   { left: -120%; }
+      55%  { left: 160%; }
+      100% { left: 160%; }
+    }
+
+    .enter-btn:hover {
+      transform: scale(1.06) translateY(-3px);
+      box-shadow: 0 12px 50px rgba(184,146,74,0.45), 0 0 0 8px rgba(184,146,74,0.08);
+    }
+    .enter-btn:active { transform: scale(0.97) translateY(0); }
+
+    /* ── FOOTER ── */
+    .footer-note {
+      position: fixed; bottom: 24px;
+      left: 50%; transform: translateX(-50%);
+      z-index: 10;
+      font-size: 8.5px; letter-spacing: 4px;
+      text-transform: uppercase; color: var(--gold-dim);
+      opacity: 0; animation: fadeIn 1s 2.2s ease forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ── PETAL ── */
+    .petal {
+      position: fixed; pointer-events: none; z-index: 50;
+      border-radius: 50% 0 50% 0;
+    }
+
+    /* ── TRANSITION OVERLAY ── */
+    .overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: var(--bg);
+      clip-path: circle(0% at 50% 50%);
+      transition: clip-path 1s cubic-bezier(0.7,0,0.3,1);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .overlay.open { clip-path: circle(150% at 50% 50%); }
+    .overlay-inner {
+      text-align: center;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.5s 0.7s ease, transform 0.5s 0.7s ease;
+    }
+    .overlay.open .overlay-inner { opacity: 1; transform: translateY(0); }
+    .overlay-inner h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px; color: var(--cream); letter-spacing: 3px;
+    }
+    .overlay-inner p {
+      font-family: 'Cormorant', serif;
+      font-style: italic; font-size: 16px;
+      color: var(--gold); margin-top: 10px; letter-spacing: 4px;
+    }
+    /* MOBILE RESPONSIVE */
+@media (max-width: 768px) {
+
+  .nav-left,
+  .nav-right {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .nav-left {
+    top: 15px;
+    left: 15px;
+  }
+
+  .top-right {
+    top: 15px;
+    right: 15px;
+  }
+
+  .main-title {
+    font-size: 42px;
+    padding: 0 15px;
+  }
+
+  .main-title span {
+    font-size: 18px;
+    letter-spacing: 5px;
+  }
+
+  .rule {
+    width: 220px;
+  }
+
+  .tagline {
+    font-size: 13px;
+    padding: 0 20px;
+    line-height: 1.5;
+  }
+
+  .enter-btn {
+    padding: 14px 36px;
+    font-size: 10px;
+    letter-spacing: 5px;
+  }
+
+  .footer-note {
+    font-size: 7px;
+    letter-spacing: 2px;
+    bottom: 15px;
+    text-align: center;
+    padding: 0 10px;
+  }
+}
+  </style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- TOP LEFT NAV -->
+<nav class="nav-left">
+  <a class="nav-btn" href="#">Gallery</a>
+  <a class="nav-btn" href="#">Services</a>
+  <a class="nav-btn" href="#">About</a>
+</nav>
+
+<!-- TOP RIGHT -->
+<div class="top-right">
+  <div class="brand">
+    <div class="brand-text">
+      <span class="brand-name">Dass Decorations</span>
+      <span class="brand-sub">Event Management</span>
+    </div>
+    <div class="brand-icon">✦</div>
+  </div>
+  <nav class="nav-right">
+    <a class="nav-btn" href="#">Venue</a>
+    <a class="nav-btn" href="#">Contact</a>
+    <a class="nav-btn" href="#">Book Now</a>
+  </nav>
+</div>
+
+<!-- CENTRE -->
+<main class="centre">
+  <p class="eyebrow">Welcome to</p>
+  <h1 class="main-title">
+    Dass Decorations
+    <span>Event Management</span>
+  </h1>
+  <div class="rule">
+    <div class="rule-line"></div>
+    <div class="rule-gem"></div>
+    <div class="rule-gem" style="width:4px;height:4px;"></div>
+    <div class="rule-gem"></div>
+    <div class="rule-line"></div>
+  </div>
+  <p class="tagline">Crafting timeless celebrations, one detail at a time</p>
+  <button class="enter-btn" id="enterBtn">Enter</button>
+</main>
+
+<p class="footer-note">© CREATED BY GOKUL A · All Rights Reserved to GOKUL A</p>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-inner">
+    <h2>Dass Decorations</h2>
+    <p>Step into elegance…</p>
+  </div>
+</div>
+
+<script>
+/* ── CANVAS BG ── */
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+resize(); addEventListener('resize', resize);
+
+const stars = Array.from({length: 130}, () => ({
+  x: Math.random(), y: Math.random(),
+  r: Math.random() * 1.3 + 0.2,
+  a: Math.random(), da: (Math.random()-0.5)*0.007,
+  vx: (Math.random()-0.5)*0.00005,
+  vy: -Math.random()*0.00008 - 0.00003
+}));
+
+const bokeh = Array.from({length: 12}, () => ({
+  x: Math.random(), y: Math.random(),
+  r: 60 + Math.random()*100,
+  a: 0.03 + Math.random()*0.06,
+  vx: (Math.random()-0.5)*0.00012,
+  vy: -Math.random()*0.00008
+}));
+
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  const gr = ctx.createRadialGradient(W*.5,H*.45,0,W*.5,H*.5,Math.max(W,H)*.9);
+  gr.addColorStop(0,'#1c1408'); gr.addColorStop(0.5,'#0d0a06'); gr.addColorStop(1,'#040302');
+  ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
+
+  bokeh.forEach(b => {
+    b.x+=b.vx; b.y+=b.vy;
+    if(b.y<-0.15) b.y=1.1;
+    if(b.x<-0.15) b.x=1.1;
+    if(b.x>1.15)  b.x=-0.1;
+    const bg=ctx.createRadialGradient(b.x*W,b.y*H,0,b.x*W,b.y*H,b.r);
+    bg.addColorStop(0,`rgba(184,146,74,${b.a})`); bg.addColorStop(1,'transparent');
+    ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(b.x*W,b.y*H,b.r,0,Math.PI*2); ctx.fill();
+  });
+
+  stars.forEach(s => {
+    s.x+=s.vx; s.y+=s.vy; s.a+=s.da;
+    if(s.a>1||s.a<0) s.da*=-1;
+    if(s.y<-0.02) s.y=1.02;
+    ctx.beginPath(); ctx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(220,190,110,${Math.max(0,s.a*.85)})`; ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ── PETAL BURST ── */
+const cols=['#e2c07a','#b8924a','#f0e6cc','#c87a7a','#f5d6d6','#fff8e8'];
+function burst(ox,oy){
+  for(let i=0;i<28;i++){
+    const el=document.createElement('div');
+    el.className='petal';
+    const angle=(i/28)*Math.PI*2+Math.random()*.3;
+    const dist=70+Math.random()*100;
+    const sz=5+Math.random()*11;
+    el.style.cssText=`left:${ox}px;top:${oy}px;width:${sz}px;height:${sz*1.5}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.4?'50% 0 50% 0':'50%'};`;
+    document.body.appendChild(el);
+    el.animate([
+      {transform:'translate(-50%,-50%) scale(0) rotate(0deg)',opacity:0},
+      {transform:`translate(calc(-50% + ${Math.cos(angle)*dist}px),calc(-50% + ${Math.sin(angle)*dist}px)) scale(1) rotate(${Math.random()*360}deg)`,opacity:1,offset:.35},
+      {transform:`translate(calc(-50% + ${Math.cos(angle)*dist*1.6}px),calc(-50% + ${Math.sin(angle)*dist*1.6+50}px)) scale(0.3) rotate(${Math.random()*720}deg)`,opacity:0}
+    ],{duration:1100+Math.random()*600,easing:'cubic-bezier(0.22,1,0.36,1)',fill:'forwards'})
+    .onfinish=()=>el.remove();
+  }
+}
+
+document.getElementById('enterBtn').addEventListener('click',function(){
+  const r=this.getBoundingClientRect();
+  burst(r.left+r.width/2, r.top+r.height/2);
+  setTimeout(()=>document.getElementById('overlay').classList.add('open'),500);
+  setTimeout(()=>window.location.href='home.html',1600);
+});
+</script>
+</body>
+</html>
